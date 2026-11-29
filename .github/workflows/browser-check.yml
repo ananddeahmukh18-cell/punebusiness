@@ -1,0 +1,43 @@
+name: browser-check
+on:
+  push:
+    branches: [main]
+    paths: ['status/trigger_browser.txt']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null
+          npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Check every live page in a real browser
+        run: |
+          BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          ls -d demos/*/ samples/*/ | sed 's#/$##' > pages.txt
+          echo samples >> pages.txt
+          cat > check.js <<'JS'
+          const {chromium}=require('playwright');const fs=require('fs');
+          const base=process.env.BASE;const pages=fs.readFileSync('pages.txt','utf8').trim().split('\n');
+          (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:800}});
+          const out=['page,http,title_ok,h1_ok,form_ok,js_errors,own_failed_requests,external_failed_requests,overflow'];
+          for(const p of pages){const pg=await ctx.newPage();const errs=[],own=[],ext=[];
+          pg.on('pageerror',e=>errs.push(e.message.replace(/[,\n]/g,' ')));
+          pg.on('response',r=>{if(r.status()>=400){(r.url().startsWith(base)?own:ext).push(r.status()+' '+r.url().slice(-60))}});
+          pg.on('requestfailed',r=>{ext.push('FAILED '+r.url().slice(0,60))});
+          let http='ERR';try{const r=await pg.goto(base+'/'+p+'/',{waitUntil:'load',timeout:30000});http=r.status()}catch(e){}
+          let d={t:false,h:false,f:false,o:true};try{d=await pg.evaluate(()=>({t:!!document.title,h:!!document.querySelector('h1'),f:!!document.querySelector('form'),o:document.documentElement.scrollWidth>innerWidth+1}))}catch(e){}
+          out.push([p,http,d.t,d.h,d.f,errs.length,own.length,ext.length,d.o].join(','));await pg.close()}
+          fs.mkdirSync('status',{recursive:true});fs.writeFileSync('status/browser_check.csv',out.join('\n'));await b.close()})();
+          JS
+          BASE="$BASE" node check.js
+      - name: Commit result
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add status/browser_check.csv; git commit -m "browser-check result" || true; git push || true
