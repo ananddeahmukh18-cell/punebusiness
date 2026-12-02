@@ -46,7 +46,7 @@ demos/budha-halwai-nashik-lead,200,true,true,true,0,0,0,false
 demos/cafe-canephora-pune-lead,200,true,true,true,0,0,0,false
 demos/cafe-chocolicious-pimpri-chinchwad-lead,200,true,true,true,0,0,0,false
 demos/cafe-community-pune-lead,200,true,true,true,0,0,0,false
-demos/cafe-happie-pune-lead,200,true,true,true,0,0,0,false
+demos/cafe-happie-pune-lead,503,true,false,false,0,1,0,true
 demos/cafe-whats-up-aurangabad-lead,200,true,true,true,0,0,0,false
 demos/campus-choice-bakers-nashik-lead,200,true,true,true,0,0,0,false
 demos/chai-choupati-nagpur-lead,200,true,true,true,0,0,0,false
@@ -71,7 +71,7 @@ demos/delight-pet-shop-paud-road-pune-lead,200,true,true,true,0,0,0,false
 demos/deluxe-bakery-kolhapur-lead,200,true,true,true,0,0,0,false
 demos/deluxe-garments-latur-lead,200,true,true,true,0,0,0,false
 demos/dental-designs-navi-mumbai-lead,200,true,true,true,0,0,0,false
-demos/dental-solutions-kolhapur-lead,503,true,false,false,0,1,0,true
+demos/dental-solutions-kolhapur-lead,200,true,true,true,0,0,0,false
 demos/dental-square-vasai-virar-lead,200,true,true,true,0,0,0,false
 demos/designing-photography-ratnagiri-lead,200,true,true,true,0,0,0,false
 demos/devanshi-tailors-thane-lead,200,true,true,true,0,0,0,false
